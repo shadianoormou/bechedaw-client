@@ -2,6 +2,12 @@
 
 Bechedaw is a responsive community marketplace for pre-loved goods. The client uses Next.js App Router, TypeScript, Tailwind CSS 4, and Better Auth.
 
+| Project | Link |
+| --- | --- |
+| Client repository | [github.com/shadianoormou/bechedaw-client](https://github.com/shadianoormou/bechedaw-client) |
+| API repository | [github.com/shadianoormou/bechedaw-server](https://github.com/shadianoormou/bechedaw-server) |
+| Live site | Not deployed yet |
+
 ## Features
 
 - Responsive storefront, category discovery, listing search, filters, sorting, and server pagination
