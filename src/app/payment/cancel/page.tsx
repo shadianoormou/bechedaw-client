@@ -1,3 +1,4 @@
+import { MyOrdersLink } from "@/components/my-orders-link";
 import Link from "next/link";
 import { ArrowLeft, RefreshCw } from "lucide-react";
 export default function PaymentCancelPage() {
@@ -16,9 +17,7 @@ export default function PaymentCancelPage() {
         <Link className="button button-coral" href="/listings">
           <ArrowLeft size={15} /> Back to browsing
         </Link>
-        <Link className="soft-link" href="/dashboard/user/orders">
-          View my orders
-        </Link>
+        <MyOrdersLink />
       </div>
     </div>
   );

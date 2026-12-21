@@ -419,8 +419,10 @@ export function Dashboard({
                     )}
                   </div>
                 )}
-                {role === "admin" && section === "sellers" && <SellerAccountsPanel/>}
-              {role === "admin" && section === "categories" && (
+                {role === "admin" && section === "sellers" && (
+                  <SellerAccountsPanel />
+                )}
+                {role === "admin" && section === "categories" && (
                   <CategoryAdminForm refresh={() => setReload((x) => x + 1)} />
                 )}
                 {busy ? (
@@ -477,14 +479,7 @@ function Overview({
         ] as const)
       : role === "seller"
         ? ([
-            [
-              "Listings",
-              (data.listingCounts as { count: number }[] | undefined)?.reduce(
-                (sum, row) => sum + row.count,
-                0,
-              ) ?? 0,
-              Package,
-            ],
+            ["Listings", Number(data.listings ?? 0), Package],
             ["Orders", data.orders, ClipboardList],
             ["Paid sales", money(Number(data.revenue ?? 0)), CircleDollarSign],
             ["Awaiting shipment", data.pendingShipments, Activity],
@@ -608,7 +603,7 @@ function DashboardRows({
       (method === "DELETE" || method === "POST_REFUND") &&
       !window.confirm(
         method === "POST_REFUND"
-          ? "Refund this payment through Stripe?"
+          ? "Request a refund through the payment gateway?"
           : "Remove this marketplace record?",
       )
     )
@@ -666,6 +661,8 @@ function DashboardRows({
                 row.businessName ??
                 applicant?.name ??
                 row.email ??
+                row.transactionId ??
+                row.comment ??
                 `Record ${index + 1}`,
             );
             const state = String(
@@ -684,6 +681,8 @@ function DashboardRows({
                             ?.title ?? `Order #${id.slice(-8)}`,
                         )}
                       </Link>
+                    ) : section === "wishlist" ? (
+                      <Link href={`/listings/${id}`}>{title}</Link>
                     ) : section === "users" ? (
                       <Link href={`/dashboard/admin/users/${id}`}>{title}</Link>
                     ) : (
@@ -692,19 +691,23 @@ function DashboardRows({
                   </strong>
                   <small>
                     {String(
-                      row.email ??
-                        applicant?.email ??
-                        row.location ??
-                        row.type ??
-                        row.transactionId ??
-                        "Marketplace record",
+                      row.paymentStatus
+                        ? `#${id.slice(-8)} · Payment ${row.paymentStatus}`
+                        : (row.email ??
+                            applicant?.email ??
+                            row.location ??
+                            row.type ??
+                            row.transactionId ??
+                            "Marketplace record"),
                     )}
                   </small>
                 </td>
                 <td>
-                  {section === "orders" || section === "transactions"
+                  {["orders", "transactions", "purchases", "payments"].includes(
+                    section,
+                  )
                     ? money(Number(row.amount ?? 0))
-                    : section === "listings"
+                    : ["listings", "wishlist"].includes(section)
                       ? money(Number(row.price ?? 0))
                       : section === "reviews"
                         ? `${row.rating ?? 0} / 5 stars`
@@ -717,6 +720,15 @@ function DashboardRows({
                 </td>
                 <td>
                   <div className="row-actions">
+                    {section === "wishlist" && (
+                      <button
+                        onClick={() =>
+                          void action(`/api/account/wishlist/${id}`, "DELETE")
+                        }
+                      >
+                        Remove saved find
+                      </button>
+                    )}
                     {role === "admin" && section === "sellers" && (
                       <>
                         <button

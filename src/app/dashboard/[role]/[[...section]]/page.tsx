@@ -15,7 +15,9 @@ export default async function DashboardRoute({
   const account = session.user as typeof session.user & {
     role?: string;
     sellerStatus?: string;
+    isBanned?: boolean;
   };
+  if (account.isBanned) redirect("/unauthorized");
   const effectiveRole =
     account.role === "seller" && account.sellerStatus !== "approved"
       ? "user"

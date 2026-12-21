@@ -1,4 +1,5 @@
 "use client";
+import { MyOrdersLink } from "@/components/my-orders-link";
 
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
@@ -85,9 +86,7 @@ function PaymentSuccessContent() {
         </span>
       )}
       <div className="payment-actions">
-        <Link className="button button-coral" href="/dashboard/user/orders">
-          View my orders
-        </Link>
+        <MyOrdersLink />
         <Link className="soft-link" href="/listings">
           Keep exploring
         </Link>

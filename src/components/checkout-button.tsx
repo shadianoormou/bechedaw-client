@@ -34,6 +34,9 @@ export function CheckoutButton({ listingId }: { listingId: string }) {
   }
   return (
     <div className="checkout-box">
+      <p className="muted">
+        Demo checkout uses sandbox payments. No real money is charged.
+      </p>
       <label>
         <MapPin size={15} />
         <input

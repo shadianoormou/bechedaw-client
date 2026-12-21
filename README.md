@@ -2,11 +2,12 @@
 
 Bechedaw is a responsive community marketplace for pre-loved goods. The client uses Next.js App Router, TypeScript, Tailwind CSS 4, and Better Auth.
 
-| Project | Link |
-| --- | --- |
+| Project           | Link                                                                                         |
+| ----------------- | -------------------------------------------------------------------------------------------- |
 | Client repository | [github.com/shadianoormou/bechedaw-client](https://github.com/shadianoormou/bechedaw-client) |
-| API repository | [github.com/shadianoormou/bechedaw-server](https://github.com/shadianoormou/bechedaw-server) |
-| Live site | Not deployed yet |
+| API repository    | [github.com/shadianoormou/bechedaw-server](https://github.com/shadianoormou/bechedaw-server) |
+| Live site         | [bechedaw-client-eight.vercel.app](https://bechedaw-client-eight.vercel.app)                 |
+| Live API          | [bechedaw-server-two.vercel.app](https://bechedaw-server-two.vercel.app/health)              |
 
 ## Features
 
@@ -32,13 +33,13 @@ The web app runs at `http://localhost:3000`. Start the API on port 4000 and conf
 
 ## Environment
 
-| Variable | Purpose |
-| --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | Public URL for the Next.js app and Better Auth |
-| `NEXT_PUBLIC_API_URL` | Express API base URL |
-| `MONGODB_URI` | MongoDB connection string used by Better Auth |
-| `MONGODB_DB` | Shared database name |
-| `BETTER_AUTH_SECRET` | Long random secret used to sign auth sessions and JWTs |
+| Variable               | Purpose                                                |
+| ---------------------- | ------------------------------------------------------ |
+| `NEXT_PUBLIC_SITE_URL` | Public URL for the Next.js app and Better Auth         |
+| `NEXT_PUBLIC_API_URL`  | Express API base URL                                   |
+| `MONGODB_URI`          | MongoDB connection string used by Better Auth          |
+| `MONGODB_DB`           | Shared database name                                   |
+| `BETTER_AUTH_SECRET`   | Long random secret used to sign auth sessions and JWTs |
 
 Copy `.env.example` and replace all values for deployment. Never commit `.env.local` or production secrets.
 
@@ -53,6 +54,22 @@ The build script uses Next.js Webpack to support environments where the native S
 
 ## Deployment and demo accounts
 
-Live URL: not deployed yet. Configure MongoDB, deploy this client and the API, then set the URLs and secrets listed above. Payment checkout also requires Stripe credentials in the API. Gemini is optional for deterministic search fallback, but must be configured to enable Gemini intent parsing.
+The site is deployed to Vercel, backed by the separate Express deployment and a shared free MongoDB Atlas database. Browse 24 clearly labeled sample listings across six categories. Email/password login supports buyer, approved seller, and administrator accounts.
 
-No public demo credentials are seeded. Create accounts through `/register`. To create an administrator, first create a normal account and then follow the protected database role promotion instructions in the API README. Do not put a real password in project documentation.
+Checkout uses the official SSLCommerz sandbox. No real money is charged. The server verifies the gateway response, amount, currency, order reference, and reservation before confirming a purchase. Stripe is also supported when separately configured.
+
+Demo emails: `user@bechedaw.demo`, `seller@bechedaw.demo`, and `admin@bechedaw.demo`. Their generated password is delivered privately with the project handoff; it is not a production secret and is not published in this repository. Create your own buyer account through `/register` if you do not have the reviewer credentials.
+
+The assistant supports Gemini directly or through Vercel AI Gateway. An unavailable provider falls back to database search; this fallback must not be mistaken for a successful model request. The API reports the actual engine and provider availability.
+
+## Packages used
+
+Next.js, React, TypeScript, Tailwind CSS, Better Auth, MongoDB driver, Lucide icons, Sonner, Motion, Zod, React Hook Form, and its resolvers.
+
+## Verification
+
+The client passes TypeScript, ESLint, and a Webpack production build. Real Better Auth signup/login, role verification, JWT requests to Express, and private page refreshes are covered by the API repository’s `tests/auth-smoke.mjs`. Browser checks cover catalog pagination, a 390px phone layout, buyer login, and session restoration after reload.
+
+## Demonstration accounts
+
+The seed process creates `admin@bechedaw.demo`, `user@bechedaw.demo`, and `seller@bechedaw.demo`. Their password is set privately through `DEMO_ACCOUNT_PASSWORD`; it is never committed. Demo inventory is explicitly described as sample items for sandbox payments.

@@ -1,3 +1,4 @@
+import { Reveal } from "@/components/reveal";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -30,7 +31,7 @@ export default async function HomePage() {
   }
 
   return (
-    <>
+    <Reveal>
       <section className="home-hero">
         <div className="container hero-layout">
           <div className="hero-copy">
@@ -373,6 +374,6 @@ export default async function HomePage() {
           <span className="cta-orbit">b.</span>
         </div>
       </section>
-    </>
+    </Reveal>
   );
 }
