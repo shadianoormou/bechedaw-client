@@ -56,7 +56,7 @@ The build script uses Next.js Webpack to support environments where the native S
 
 The site is deployed to Vercel, backed by the separate Express deployment and a shared free MongoDB Atlas database. Browse 24 clearly labeled sample listings across six categories. Email/password login supports buyer, approved seller, and administrator accounts.
 
-Checkout uses the official SSLCommerz sandbox. No real money is charged. The server verifies the gateway response, amount, currency, order reference, and reservation before confirming a purchase. Stripe is also supported when separately configured. The current Vercel-to-sandbox connection times out; checkout reports the failure and releases the reserved item. Hosted payment completion is still pending a reachable configured provider.
+Checkout uses a Stripe sandbox provisioned through the Vercel Marketplace. No real money is charged. The server verifies the gateway response, amount, currency, order reference, and reservation before confirming a purchase. Stripe is also supported when separately configured. Hosted payment completion and webhook delivery are being verified against the newly connected Stripe sandbox.
 
 Demo emails: `user@bechedaw.demo`, `seller@bechedaw.demo`, and `admin@bechedaw.demo`. Their generated password is delivered privately with the project handoff; it is not a production secret and is not published in this repository. Create your own buyer account through `/register` if you do not have the reviewer credentials.
 
