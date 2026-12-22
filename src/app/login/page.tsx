@@ -6,7 +6,7 @@ export default function LoginPage() {
   return (
     <div className="auth-page">
       <Suspense fallback={<div className="auth-card">Loading…</div>}>
-        <AuthForm mode="login" />
+        <AuthForm mode="login" googleEnabled={Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET)} />
       </Suspense>
     </div>
   );

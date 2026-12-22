@@ -16,7 +16,7 @@ import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
 import { protectedApi } from "@/lib/api";
 
-export function AuthForm({ mode }: { mode: "login" | "register" }) {
+export function AuthForm({ mode, googleEnabled = false }: { mode: "login" | "register"; googleEnabled?: boolean }) {
   const router = useRouter();
   const params = useSearchParams();
   const [selling, setSelling] = useState(params.get("intent") === "sell");
@@ -92,10 +92,11 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
   }
   async function continueWithGoogle() {
     try {
-      await authClient.signIn.social({
+      const result = await authClient.signIn.social({
         provider: "google",
         callbackURL: "/dashboard/user",
       });
+      if (result.error) throw new Error(result.error.message ?? "Google sign-in could not start.");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Google sign-in is unavailable.");
     }
@@ -234,7 +235,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
           <ArrowRight size={16} />
         </button>
       </form>
-      {process.env.NEXT_PUBLIC_GOOGLE_AUTH_ENABLED === "true" && (
+      {googleEnabled && (
         <button className="button button-ghost google-auth-button" type="button" onClick={() => void continueWithGoogle()}>
           Continue with Google
         </button>

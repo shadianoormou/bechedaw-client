@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
 import { protectedApi, publicApi } from "@/lib/api";
@@ -345,19 +345,63 @@ export function MessagesPanel() {
   const [messages, setMessages] = useState<Row[]>([]);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
+  const activeId = active?.userId ? String(active.userId) : "";
+  const selectedThread = useRef("");
   useEffect(() => {
-    void protectedApi
-      .get<{ data: Row[] }>("/api/messages/threads")
-      .then((response) => setThreads(response.data))
-      .catch((error) => toast.error(error.message));
+    let disposed = false;
+    let pending = false;
+    async function refresh() {
+      if (pending || document.hidden) return;
+      pending = true;
+      try {
+        const response = await protectedApi.get<{ data: Row[] }>("/api/messages/threads");
+        if (!disposed) setThreads(response.data);
+      } catch (error) {
+        if (!disposed) console.error("Inbox refresh failed", error);
+      } finally { pending = false; }
+    }
+    void refresh();
+    const timer = window.setInterval(() => void refresh(), 4000);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      disposed = true;
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+    };
   }, []);
+  useEffect(() => {
+    selectedThread.current = activeId;
+    if (!activeId) return;
+    let disposed = false;
+    let pending = false;
+    async function refresh() {
+      if (pending || document.hidden) return;
+      pending = true;
+      try {
+        const response = await protectedApi.get<{ data: Row[] }>(`/api/messages/with/${activeId}`);
+        if (!disposed) setMessages(response.data);
+      } catch (error) {
+        if (!disposed) console.error("Conversation refresh failed", error);
+      } finally { pending = false; }
+    }
+    void refresh();
+    const timer = window.setInterval(() => void refresh(), 3000);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      disposed = true;
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [activeId]);
   async function openThread(thread: Row) {
+    selectedThread.current = String(thread.userId);
     setActive(thread);
+    setMessages([]);
     try {
       const response = await protectedApi.get<{ data: Row[] }>(
         `/api/messages/with/${String(thread.userId)}`,
       );
-      setMessages(response.data);
+      if (selectedThread.current === String(thread.userId)) setMessages(response.data);
     } catch (error) {
       toast.error((error as Error).message);
     }
@@ -371,8 +415,11 @@ export function MessagesPanel() {
         recipientId: String(active.userId),
         body: draft,
       });
-      setDraft("");
-      await openThread(active);
+      if (selectedThread.current === String(active.userId)) {
+        setDraft("");
+        const response = await protectedApi.get<{ data: Row[] }>(`/api/messages/with/${String(active.userId)}`);
+        if (selectedThread.current === String(active.userId)) setMessages(response.data);
+      }
     } catch (error) {
       toast.error((error as Error).message);
     } finally {
@@ -399,7 +446,7 @@ export function MessagesPanel() {
           {!active ? <p className="empty-state">Choose a conversation to reply.</p> : (
             <>
               <h3>{String((active.user as Row | null)?.businessName ?? (active.user as Row | null)?.name ?? "Community member")}</h3>
-              <div className="message-list">
+              <div className="message-list" role="log" aria-live="polite" aria-label="Conversation messages">
                 {messages.map((message) => <p className={message.senderId === active.userId ? "incoming" : "outgoing"} key={String(message._id)}>{String(message.body)}</p>)}
               </div>
               <form className="message-composer" onSubmit={send}>
