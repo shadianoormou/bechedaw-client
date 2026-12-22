@@ -51,11 +51,11 @@ export default async function HomePage() {
               Buy with confidence, sell with purpose.
             </p>
             <div className="hero-buttons">
-              <Link className="button button-lime" href="/listings">
-                Explore listings <ArrowRight size={16} />
+              <Link className="button button-lime" href="/register?intent=sell">
+                Start selling <ArrowRight size={16} />
               </Link>
-              <Link className="hero-secondary" href="/register?intent=sell">
-                Start selling{" "}
+              <Link className="hero-secondary" href="/listings">
+                Explore listings{" "}
                 <span>
                   <ArrowUpRight size={16} />
                 </span>

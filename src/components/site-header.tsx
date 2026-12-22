@@ -9,9 +9,9 @@ import { authClient } from "@/lib/auth-client";
 
 const links = [
   ["Home", "/"],
-  ["Browse", "/listings"],
+  ["Browse listings", "/listings"],
   ["Categories", "/categories"],
-  ["Our story", "/about"],
+  ["About us", "/about"],
   ["Contact", "/contact"],
 ];
 
