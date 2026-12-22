@@ -90,6 +90,16 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
       setLoading(false);
     }
   }
+  async function continueWithGoogle() {
+    try {
+      await authClient.signIn.social({
+        provider: "google",
+        callbackURL: "/dashboard/user",
+      });
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Google sign-in is unavailable.");
+    }
+  }
   return (
     <div className="auth-card">
       <div className="auth-icon">
@@ -224,6 +234,11 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
           <ArrowRight size={16} />
         </button>
       </form>
+      {process.env.NEXT_PUBLIC_GOOGLE_AUTH_ENABLED === "true" && (
+        <button className="button button-ghost google-auth-button" type="button" onClick={() => void continueWithGoogle()}>
+          Continue with Google
+        </button>
+      )}
       <div className="auth-switch">
         {mode === "login" ? (
           <>

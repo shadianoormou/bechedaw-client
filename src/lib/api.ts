@@ -59,6 +59,17 @@ export const publicApi = {
     apiRequest<{ data: import("@/lib/types").Listing[] }>(
       "/api/listings/featured",
     ),
+  testimonials: () =>
+    apiRequest<{
+      data: {
+        _id: string;
+        rating: number;
+        comment: string;
+        reviewerName: string;
+        reviewerImage?: string;
+        listingTitle: string;
+      }[];
+    }>("/api/testimonials"),
   listing: (id: string) =>
     apiRequest<{ data: import("@/lib/types").Listing }>(`/api/listings/${id}`),
   chat: (message: string) =>

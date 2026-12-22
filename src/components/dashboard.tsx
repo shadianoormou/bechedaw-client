@@ -9,6 +9,7 @@ import {
   PersonDetail,
   CategoryEdit,
   SellerAccountsPanel,
+  MessagesPanel,
 } from "@/components/dashboard-tools";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
@@ -26,6 +27,7 @@ import {
   LayoutDashboard,
   LifeBuoy,
   LogOut,
+  MessageCircle,
   Package,
   Plus,
   Shield,
@@ -52,6 +54,7 @@ const config = {
       ["payments", "Payment history", CircleDollarSign],
       ["profile", "Profile", Users],
       ["notifications", "Notifications", Activity],
+      ["messages", "Messages", MessageCircle],
     ],
   },
   seller: {
@@ -66,6 +69,7 @@ const config = {
       ["payments", "Payment history", CircleDollarSign],
       ["profile", "Profile", Users],
       ["notifications", "Notifications", Activity],
+      ["messages", "Messages", MessageCircle],
     ],
   },
   admin: {
@@ -294,7 +298,9 @@ export function Dashboard({
             </div>
           </div>
         </header>
-        {section === "profile" ? (
+        {section === "messages" ? (
+          <MessagesPanel />
+        ) : section === "profile" ? (
           <ProfilePanel key={user?.id ?? "loading"} user={user} />
         ) : section === "notifications" ? (
           <NotificationPanel />

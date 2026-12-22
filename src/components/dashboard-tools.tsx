@@ -338,6 +338,81 @@ export function NotificationPanel() {
     </section>
   );
 }
+
+export function MessagesPanel() {
+  const [threads, setThreads] = useState<Row[]>([]);
+  const [active, setActive] = useState<Row | null>(null);
+  const [messages, setMessages] = useState<Row[]>([]);
+  const [draft, setDraft] = useState("");
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    void protectedApi
+      .get<{ data: Row[] }>("/api/messages/threads")
+      .then((response) => setThreads(response.data))
+      .catch((error) => toast.error(error.message));
+  }, []);
+  async function openThread(thread: Row) {
+    setActive(thread);
+    try {
+      const response = await protectedApi.get<{ data: Row[] }>(
+        `/api/messages/with/${String(thread.userId)}`,
+      );
+      setMessages(response.data);
+    } catch (error) {
+      toast.error((error as Error).message);
+    }
+  }
+  async function send(event: React.FormEvent) {
+    event.preventDefault();
+    if (!active || !draft.trim()) return;
+    setBusy(true);
+    try {
+      await protectedApi.post("/api/messages", {
+        recipientId: String(active.userId),
+        body: draft,
+      });
+      setDraft("");
+      await openThread(active);
+    } catch (error) {
+      toast.error((error as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <section className="dashboard-panel messages-panel">
+      <div className="messages-layout">
+        <div className="message-threads">
+          <h2>Messages</h2>
+          {!threads.length && <p>No conversations yet. Message a seller from any listing.</p>}
+          {threads.map((thread) => {
+            const member = thread.user as Row | null;
+            return (
+              <button className={active?.userId === thread.userId ? "active" : ""} key={String(thread.userId)} onClick={() => void openThread(thread)}>
+                <strong>{String(member?.businessName ?? member?.name ?? "Community member")}</strong>
+                <small>{String(thread.lastMessage)}</small>
+              </button>
+            );
+          })}
+        </div>
+        <div className="message-conversation">
+          {!active ? <p className="empty-state">Choose a conversation to reply.</p> : (
+            <>
+              <h3>{String((active.user as Row | null)?.businessName ?? (active.user as Row | null)?.name ?? "Community member")}</h3>
+              <div className="message-list">
+                {messages.map((message) => <p className={message.senderId === active.userId ? "incoming" : "outgoing"} key={String(message._id)}>{String(message.body)}</p>)}
+              </div>
+              <form className="message-composer" onSubmit={send}>
+                <textarea value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="Write a reply…" maxLength={2000} required />
+                <button className="button" disabled={busy}>{busy ? "Sending…" : "Send reply"}</button>
+              </form>
+            </>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
 export function AnalyticsCharts() {
   const [data, setData] = useState<Record<string, Row[]>>({});
   useEffect(() => {

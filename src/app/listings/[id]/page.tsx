@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { ArrowLeft, MapPin, ShieldCheck, Sparkles, Star } from "lucide-react";
 import { SaveListing } from "@/components/save-listing";
+import { MessageSellerButton } from "@/components/message-seller-button";
 import { CheckoutButton } from "@/components/checkout-button";
 import { publicApi } from "@/lib/api";
 import { money } from "@/lib/format";
@@ -90,6 +91,7 @@ export default async function ListingDetailPage({
             </div>
             <CheckoutButton listingId={listing.id ?? listing._id ?? ""} />
             <SaveListing listingId={listing.id ?? listing._id ?? ""} />
+            <MessageSellerButton sellerId={listing.seller?.id ?? listing.sellerId} listingId={listing.id ?? listing._id ?? ""} />
             <p className="detail-smallprint">
               Please check the photos and seller details before checkout.
             </p>

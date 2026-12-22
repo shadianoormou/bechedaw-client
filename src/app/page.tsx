@@ -19,13 +19,16 @@ import type { Category, Listing } from "@/lib/types";
 export default async function HomePage() {
   let listings: Listing[] = [];
   let categories: Category[] = [];
+  let testimonials: Awaited<ReturnType<typeof publicApi.testimonials>>["data"] = [];
   try {
-    const [featuredResult, categoryResult] = await Promise.all([
+    const [featuredResult, categoryResult, testimonialsResult] = await Promise.all([
       publicApi.featured(),
       publicApi.categories(),
+      publicApi.testimonials(),
     ]);
     listings = featuredResult.data;
     categories = categoryResult.data.slice(0, 4);
+    testimonials = testimonialsResult.data;
   } catch {
     /* The storefront shows a clear empty state until the service is reachable. */
   }
@@ -162,6 +165,32 @@ export default async function HomePage() {
           </div>
         )}
       </section>
+
+      {testimonials.length > 0 && (
+        <section className="section testimonial-section">
+          <div className="container">
+            <div className="section-head">
+              <div>
+                <span className="eyebrow">From the community</span>
+                <h2 className="section-title">Good words from good finds.</h2>
+              </div>
+              <p className="section-copy">Real feedback from buyers who gave something useful a second life.</p>
+            </div>
+            <div className="testimonial-grid">
+              {testimonials.slice(0, 3).map((testimonial) => (
+                <article className="testimonial-card" key={testimonial._id}>
+                  <div className="testimonial-stars" aria-label={`${testimonial.rating} out of 5 stars`}>
+                    {Array.from({ length: 5 }, (_, index) => <Star key={index} fill={index < testimonial.rating ? "currentColor" : "none"} />)}
+                  </div>
+                  <p>“{testimonial.comment}”</p>
+                  <strong>{testimonial.reviewerName}</strong>
+                  <small>Buyer · {testimonial.listingTitle}</small>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       <section className="category-section">
         <div className="container">
