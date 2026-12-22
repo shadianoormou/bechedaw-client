@@ -15,7 +15,7 @@ Bechedaw is a responsive community marketplace for pre-loved goods. The client u
 - Listing detail pages, buyer checkout handoff, and payment status pages
 - Buyer, approved seller, and admin dashboards with role-aware navigation
 - Email and password sign-in backed by Better Auth and MongoDB
-- Gemini grounded shopping assistant that displays only approved live listings
+- Model-backed shopping assistant (Grok/xAI in production, with Gemini support) that displays only approved live listings
 - Seller application and listing moderation workflows
 - Contact, about, terms, unauthorized, and not-found pages
 
@@ -60,7 +60,7 @@ Checkout uses a Stripe sandbox provisioned through the Vercel Marketplace. No re
 
 Demo emails: `user@bechedaw.demo`, `seller@bechedaw.demo`, and `admin@bechedaw.demo`. Their generated password is delivered privately with the project handoff; it is not a production secret and is not published in this repository. Create your own buyer account through `/register` if you do not have the reviewer credentials.
 
-The assistant supports Gemini directly or through Vercel AI Gateway. An unavailable provider falls back to database search; this fallback must not be mistaken for a successful model request. The API reports the actual engine and provider availability. Live verification currently receives an AI Gateway account-verification requirement, so the deployed assistant uses database search. A Gemini API key or verified gateway account is needed for live model parsing.
+The deployed assistant uses a free Grok/xAI Vercel Marketplace integration for model-backed intent extraction. Gemini direct and Vercel AI Gateway remain supported alternatives. An unavailable provider falls back to deterministic database search, and the API reports the actual engine and provider status. Regardless of provider, recommendation cards are loaded only from approved MongoDB listings.
 
 ## Packages used
 
