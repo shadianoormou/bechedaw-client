@@ -1,6 +1,6 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { auth } from "@/lib/auth";
+import { auth, connectAuthDatabase } from "@/lib/auth";
 import { Dashboard } from "@/components/dashboard";
 
 export default async function DashboardRoute({
@@ -10,6 +10,7 @@ export default async function DashboardRoute({
 }) {
   const { role, section } = await params;
   if (!["user", "seller", "admin"].includes(role)) redirect("/unauthorized");
+  await connectAuthDatabase();
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) redirect("/login");
   const account = session.user as typeof session.user & {

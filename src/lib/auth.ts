@@ -4,11 +4,27 @@ import { mongodbAdapter } from "better-auth/adapters/mongodb";
 import { jwt } from "better-auth/plugins";
 import { MongoClient } from "mongodb";
 
-const mongoClient = new MongoClient(
+const mongoState = globalThis as typeof globalThis & {
+  bechedawAuthMongo?: MongoClient;
+  bechedawAuthConnecting?: Promise<MongoClient>;
+};
+const mongoClient = mongoState.bechedawAuthMongo ??= new MongoClient(
   process.env.MONGODB_URI ?? "mongodb://127.0.0.1:27017",
   {maxPoolSize:5,maxIdleTimeMS:30000},
 );
 const database = mongoClient.db(process.env.MONGODB_DB ?? "bechedaw");
+
+export async function connectAuthDatabase() {
+  // Explicit connect recovers a closed topology; implicit driver operations do not.
+  // Share concurrent attempts, but do not retain a resolved promise after an idle freeze.
+  const connecting = mongoState.bechedawAuthConnecting ??= mongoClient.connect();
+  try {
+    await connecting;
+  } finally {
+    if (mongoState.bechedawAuthConnecting === connecting)
+      mongoState.bechedawAuthConnecting = undefined;
+  }
+}
 
 export const auth = betterAuth({
   appName: "Bechedaw",
@@ -63,6 +79,7 @@ export const auth = betterAuth({
   },
   hooks: {
     before: createAuthMiddleware(async (ctx) => {
+      await connectAuthDatabase();
       if (
         process.env.NODE_ENV === "production" &&
         !process.env.BETTER_AUTH_SECRET
