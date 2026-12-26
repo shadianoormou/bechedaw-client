@@ -1,5 +1,11 @@
 # Bechedaw client
 
+Latest verification (22 December 2026): hosted Stripe Checkout was completed in Chrome using the test card, returned to the success page and fulfilled the order through a Stripe-originated webhook. PDF receipt, shipping, delivery, review and a real Stripe test refund passed. This completes the hosted-payment check described as pending in the earlier deployment notes below.
+
+Buyer and seller inboxes refresh active conversations every three seconds and thread lists every four seconds while visible. Hidden tabs pause refreshes. Testimonials are loaded from stored buyer reviews.
+
+Google login requires `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` on the client deployment. Register `https://bechedaw-client-eight.vercel.app/api/auth/callback/google` as the Google OAuth web client's redirect URI. Login and register pages derive provider availability from server configuration. The integration is implemented; live Google login still requires the account holder to reauthenticate in Google Cloud and supply these credentials.
+
 Bechedaw is a responsive community marketplace for pre-loved goods. The client uses Next.js App Router, TypeScript, Tailwind CSS 4, and Better Auth.
 
 | Project           | Link                                                                                         |
